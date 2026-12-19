@@ -4,6 +4,8 @@ if not path.exists():
     path.touch()
     print("File created successfully!")
 
+from pathlib import Path
+import math
 
     
 while True:
@@ -17,7 +19,18 @@ while True:
     choice=input("Please enter choice: ")
 
     if (choice =="1"):
-        price=input("Enter price: ")
+
+        while True:
+            try:
+
+                price=float(input("Enter price: "))
+                if not math.isfinite(price) or price<=0:
+                    raise ValueError("Price must be finite and greater than zero")
+                break
+
+            except ValueError as e:
+                print(e)
+                print("Please try again.")
 
         with open(path,"r") as file:
             content=file.read()
@@ -27,40 +40,87 @@ while True:
             if content and not content.endswith("\n"):
                 file.write("\n")
 
-            file.write(f"{price}\n")
+            file.write(f"{price:.2f}\n")
         print("Price added successfully")
 
     elif (choice=="2"):
-        with open(path,"r") as file:
-            print(file.read())
+        try:
+
+            with open(path,"r") as file:
+                content=file.read()
+
+            if not content.strip():
+                print("No prices available")
+
+            else:
+                print(content)
+
+        except FileNotFoundError:
+            print("Error: file not found")
+
+        except PermissionError:
+            print("Permission denied")
 
     elif (choice=="3"):
         listline=[]
-        with open(path,"r") as file:
-            for line in file:
-                price= float(line.strip())
-                listline.append(price)
+        try:
+            with open(path,"r") as file:
+                for line in file:
 
-        if not listline:
-            print("No prices available.")
+                    #Skips empty lines
+                    if not line.strip():
+                        continue
+                    try:
+                        price= float(line.strip())
 
-        else:
-            averagePrice= sum(listline)/len(listline)
-            maximumPrice= max(listline)
-            minimumPrice= min(listline)
-            length= len(listline)
+                        if not math.isfinite(price) or price <= 0:
+                            raise ValueError("Invalid Price")
 
-            print(f"Average price: {averagePrice:.2f}")
-            print(f"Maximum price: {maximumPrice:.2f}")
-            print(f"Minimum price: {minimumPrice:.2f}")
-            print("Total number of listings: ",length)
+                        listline.append(price)
+
+                    except ValueError:
+                        print(f"Warning: Skipping invalid price {line.strip()}")
+
+            if not listline:
+                print("No prices available.")
+
+            else:
+                averagePrice= sum(listline)/len(listline)
+                maximumPrice= max(listline)
+                minimumPrice= min(listline)
+                length= len(listline)
+
+                print(f"Average price: {averagePrice:.2f}")
+                print(f"Maximum price: {maximumPrice:.2f}")
+                print(f"Minimum price: {minimumPrice:.2f}")
+                print("Total number of listings: ",length)
+                 
+        except FileNotFoundError:
+            print("Error: Price file cannot be found")
+
+        except PermissionError:
+            print("Error: permission denied")
 
     elif (choice=="4"):
         listline=[]
-        with open(path, "r") as file:
-            for line in file:
-                price= float(line.strip())
-                listline.append(price)
+        try:
+            with open(path, "r") as file:
+                for line in file:
+
+                    if not line.strip():
+                        continue
+
+                    try:
+                        price= float(line.strip())
+
+                        if not math.isfinite(price) or price<=0:
+                            raise ValueError("Invalid price")
+                        
+                        listline.append(price)
+
+                    except ValueError:
+                        print(f"Warning: Skipped invalid price {line.strip()}")
+                    
             if not listline:
                 print("No prices available.")
 
@@ -77,6 +137,13 @@ while True:
                     file.write(f"Maximum price: {maximumPrice:.2f}\n")
                     file.write(f"minimum price: {minimumPrice:.2f}\n")
             print("Analysis saved successfully!")
+
+        except FileNotFoundError:
+            print("Error: Price file not found")
+
+        except PermissionError:
+            print("Error: Permission denied")
+
 
     elif (choice=="5"):
         print("Thank you for using MarketIQ")
