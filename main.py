@@ -14,7 +14,10 @@ while True:
     print("2. View all prices")
     print("3. Analyze prices")
     print("4. Save analysis to file")
-    print("5. Exit")
+    print("5. Filter prices by budget")
+    print("6. Classify prices by value")
+    print("7. Exit")
+
 
     choice=input("Please enter choice: ")
 
@@ -144,8 +147,104 @@ while True:
         except PermissionError:
             print("Error: Permission denied")
 
-
     elif (choice=="5"):
+        listline=[]
+        while True:
+            try:
+                budget=float(input("Please enter your maximum budget: "))
+
+                if not math.isfinite(budget) or budget<=0:
+                    raise ValueError("Budget must be a finite number bigger than 0")
+                break
+            except ValueError as e:
+                print(e)
+                print("Please try again")
+        try:
+            with open(path,"r") as file:
+                for line in file:
+                    if not line.strip():
+                        continue
+                    try:
+                        price=float(line.strip())
+
+                        if not math.isfinite(price) or price <=0:
+                            raise ValueError("Invalid price")
+
+                        listline.append(price)
+
+                    except ValueError:
+                        print(f"Warning: skipped invalid price: {line.strip()}")
+
+            affordable =[price for price in listline if price<=budget]
+
+            if not affordable:
+                print("No prices in your selected budget")
+
+            else:
+                print("\n Prices in your selected budget: ")
+
+                for price in affordable:
+                    print(f"${price:.2f}")
+
+                print(f"Total matching listings: {len(affordable)}")
+
+        except FileNotFoundError:
+            print("Error: Price file cannot be found.")
+
+        except PermissionError:
+            print("Error: Pernission denied")
+
+        except OSError as e:
+            print(e)
+            
+    elif (choice=="6"):
+        listline=[]
+        try:
+            with open(path,"r") as file:
+
+                for line in file:
+
+                    if not line.strip():
+                        continue
+
+                try:
+                    price=float(line.strip())
+
+                    if not math.isfinite(price) or price<=0:
+                        raise ValueError("Price must be a finite number greater than 0")
+
+                    listline.append(price)
+
+                except ValueError:
+                    print(f"Warning: skipping invalid price {line.strip()}")
+
+                if not listline:
+                    print("No prices available")
+
+                else:
+                    averagePrice= sum(listline)/len(listline)
+                    belowAverage=[price for price in listline if price< averagePrice]
+                    equalAverage=[price for price in listline if price == averagePrice]
+                    aboveAverage=[price for price in listline if price> averagePrice]
+
+                    print(f"Average asking price: ${averagePrice:.2f}")
+                    print("\n Below average: ")
+                    print(belowAverage)
+                    print("\n Equal to average: ")
+                    print(equalAverage)
+                    print("\n Above average: ")
+                    print(aboveAverage)
+
+        except FileNotFoundError:
+            print("Error: Price file not found")
+
+        except PermissionError:
+            print("Error: permission denied")
+
+        except OSError:
+            print(e)                    
+
+    elif (choice=="7"):
         print("Thank you for using MarketIQ")
         break
 
