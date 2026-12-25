@@ -6,7 +6,8 @@ import csv
 path=Path("products.json")
 
 if not path.exists():
-    path.touch()
+    with open(path,"w") as file:
+        json.dump([],file,indent=4)
     print("File created successfully!")
 
 def load_products():
@@ -24,14 +25,18 @@ def calculate_total_cost(product):
 
 while True:
     print("\n Welcome to MarketIQ")
-    print("1. Add a product price")
-    print("2. View all prices")
-    print("3. Analyze prices")
+    print("1. Add a product listing")
+    print("2. View all products")
+    print("3. Analyze product prizes")
     print("4. Save analysis to file")
-    print("5. Filter prices by budget")
-    print("6. Classify prices by value")
+    print("5. Filter products by budget")
+    print("6. Classify products by value")
     print("7. Rank the best deals")
-    print("8. Exit")
+    print("8. Search products")
+    print("9. Update a listing")
+    print("10. Delete a listing")
+    print("11. Export listings to CSV")
+    print("12. Exit")
 
 
     choice=input("Please enter choice: ")
@@ -59,8 +64,8 @@ while True:
                         raise ValueError("Marketplace cannot be empty")
 
                     shipping=float(input("Enter the shipping price:"))
-                    if not math.isfinite(shipping) or shipping<=0:
-                        raise ValueError("Shipping must be finite and greater than 0.")
+                    if not math.isfinite(shipping) or shipping<0:
+                        raise ValueError("Shipping must be finite and positive number.")
                     
                     break
 
@@ -140,6 +145,7 @@ while True:
 
             if not products:
                 print("No products availbale")
+                continue
 
             userProduct=input("Which product do you want to analyze.")
 
