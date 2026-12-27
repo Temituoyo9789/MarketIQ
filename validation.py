@@ -1,7 +1,7 @@
 import math
 
 
-def validate_text(value, field_name):
+def validate_text(value:str, field_name:str)->str:
     value = value.strip()
 
     if not value:
@@ -10,7 +10,7 @@ def validate_text(value, field_name):
     return value
 
 
-def validate_positive_number(value, field_name):
+def validate_positive_number(value:str, field_name:str)->float:
     try:
         number = float(value)
 
@@ -23,7 +23,7 @@ def validate_positive_number(value, field_name):
     return number
 
 
-def validate_nonnegative_number(value, field_name):
+def validate_nonnegative_number(value:str, field_name:str)->float:
     try:
         number = float(value)
 
@@ -36,7 +36,7 @@ def validate_nonnegative_number(value, field_name):
     return number
 
 
-def validate_listing_id(value):
+def validate_listing_id(value:str)->int:
     try:
         listingID = int(value)
 

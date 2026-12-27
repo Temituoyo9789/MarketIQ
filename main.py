@@ -28,7 +28,7 @@ from reports import (
     save_analysis_report,
     export_listings_csv
 )
-def main():
+def main()->None:
     initializeStorage()
 
 

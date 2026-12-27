@@ -1,8 +1,9 @@
 import csv
 from analytics import calculate_total_cost
+from typing import List, Dict, Any
 
 
-def save_analysis_report(product_name, statistics, filename="analysis.txt"):
+def save_analysis_report(product_name:str, statistics: Dict[str,Any], filename: str="analysis.txt")->None:
 
     with open(filename, "w", encoding="utf-8") as file:
         file.write("MarketIQ Product Analysis\n")
@@ -15,7 +16,7 @@ def save_analysis_report(product_name, statistics, filename="analysis.txt"):
         file.write("-" * 30 + "\n")
 
 
-def export_listings_csv(products, filename="market_export.csv"):
+def export_listings_csv(products:List[Dict[str,Any]], filename:str="market_export.csv")->int:
 
     fieldnames = [
         "id",

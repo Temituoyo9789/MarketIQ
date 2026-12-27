@@ -1,7 +1,8 @@
 from analytics import calculate_total_cost
+from typing import List,Dict, Any,Optional
 
 
-def create_listing(products, name, price, condition, marketplace, shipping):
+def create_listing(products:List[Dict[str,Any]], name:str, price:float, condition:str, marketplace:str, shipping:float)->Dict[str,Any]:
 
     newID = max(
         (product['id'] for product in products), default=0
@@ -21,7 +22,7 @@ def create_listing(products, name, price, condition, marketplace, shipping):
     return newProduct
 
 
-def find_listing_by_id(products, listingID):
+def find_listing_by_id(products:List[Dict[str,Any]], listingID:int)->Optional[Dict[str,Any]]:
 
     for product in products:
         if product['id'] == listingID:
@@ -30,7 +31,7 @@ def find_listing_by_id(products, listingID):
     return None
 
 
-def update_listing(product, field, value):
+def update_listing(product:Dict[str,Any], field:str, value:Any)->Dict[str,Any]:
 
     allowedFields = [
         "name",
@@ -48,7 +49,7 @@ def update_listing(product, field, value):
     return product
 
 
-def delete_listing(products, listingID):
+def delete_listing(products:List[Dict[str,Any]], listingID:int)->List[Dict[str,Any]]:
 
     return [
         product for product in products
@@ -56,7 +57,7 @@ def delete_listing(products, listingID):
     ]
 
 
-def search_listings(products, query):
+def search_listings(products:List[Dict[str,Any]], query:str)->List[Dict[str,Any]]:
 
     query = query.strip().lower()
 

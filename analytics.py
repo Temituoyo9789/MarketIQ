@@ -1,12 +1,14 @@
-def calculate_total_cost(product):
+from typing import List, Dict, Any, Optional
+
+def calculate_total_cost(product:Dict[str,Any])->float:
     total_cost= product["price"]+product["shipping"]
     return total_cost
 
-def find_matching_products(products,userProduct):
+def find_matching_products(products:List[Dict[str,Any]],userProduct:str)->List[Dict[str,Any]]:
     matchingProduct=[product for product in products if userProduct.lower()==product['name'].lower()]
     return matchingProduct
 
-def calculate_statistics(products):
+def calculate_statistics(products:List[Dict[str,Any]])->Optional[Dict[str,Any]]:
     if not products:
         return None
 
@@ -24,7 +26,7 @@ def calculate_statistics(products):
 
     return statistics
 
-def filter_by_budget(products,budget):
+def filter_by_budget(products:List[Dict[str,Any]],budget:float)->List[Dict[str,Any]]:
     affordable = [
         product for product in products
         if calculate_total_cost(product) <= budget
@@ -36,7 +38,7 @@ def filter_by_budget(products,budget):
     )
     return ranked
 
-def classify_prices(products):
+def classify_prices(products:List[Dict[str,Any]])->Dict[str,List[Dict[str,Any]]]:
     statistics = calculate_statistics(products)
 
     if statistics is None:
@@ -69,7 +71,7 @@ def classify_prices(products):
         "above_average": aboveAverage
     }
 
-def rank_deals(products):
+def rank_deals(products:List[Dict[str,Any]])->List[Dict[str,Any]]:
     statistics = calculate_statistics(products)
 
     if statistics is None:
