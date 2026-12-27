@@ -35,3 +35,66 @@ def filter_by_budget(products,budget):
         key=lambda product: calculate_total_cost(product)
     )
     return ranked
+
+def classify_prices(products):
+    statistics = calculate_statistics(products)
+
+    if statistics is None:
+        return {
+            "below_average": [],
+            "equal_average": [],
+            "above_average": []
+        }
+
+    averageCost = round(statistics['average'], 2)
+
+    belowAverage = [
+        product for product in products
+        if round(calculate_total_cost(product), 2) < averageCost
+    ]
+
+    equalAverage = [
+        product for product in products
+        if round(calculate_total_cost(product), 2) == averageCost
+    ]
+
+    aboveAverage = [
+        product for product in products
+        if round(calculate_total_cost(product), 2) > averageCost
+    ]
+
+    return {
+        "below_average": belowAverage,
+        "equal_average": equalAverage,
+        "above_average": aboveAverage
+    }
+
+def rank_deals(products):
+    statistics = calculate_statistics(products)
+
+    if statistics is None:
+        return []
+
+    averageCost = statistics['average']
+
+    listings = []
+
+    for product in products:
+        listing = product.copy()
+
+        totalCost = calculate_total_cost(product)
+
+        dealScore = (averageCost - totalCost) / averageCost * 100
+
+        listing['total_cost'] = totalCost
+        listing['deal_score'] = dealScore
+
+        listings.append(listing)
+
+    ranked = sorted(
+        listings,
+        key=lambda listing: listing['deal_score'],
+        reverse=True
+    )
+
+    return ranked
