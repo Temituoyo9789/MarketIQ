@@ -1,252 +1,80 @@
-from pathlib import Path
-import math
 import json
 import csv
 
-path=Path("products.json")
-
-if not path.exists():
-    with open(path,"w") as file:
-        json.dump([],file,indent=4)
-    print("File created successfully!")
-
-def load_products():
-    with open(path,"r") as file:
-        products= json.load(file)
-    return products
-
-def save_products(products):
-    with open(path,"w") as file:
-        json.dump(products,file,indent=4)
-
-def calculate_total_cost(product):
-    total_cost= product["price"]+product["shipping"]
-    return total_cost
-
-while True:
-    print("\n Welcome to MarketIQ")
-    print("1. Add a product listing")
-    print("2. View all products")
-    print("3. Analyze product prizes")
-    print("4. Save analysis to file")
-    print("5. Filter products by budget")
-    print("6. Classify products by value")
-    print("7. Rank the best deals")
-    print("8. Search products")
-    print("9. Update a listing")
-    print("10. Delete a listing")
-    print("11. Export listings to CSV")
-    print("12. Exit")
+from storage import (
+    initializeStorage, 
+    load_products, 
+    save_products)
+from analytics import (
+    calculate_total_cost,
+    find_matching_products,
+    calculate_statistics, filter_by_budget,
+    classify_prices,rank_deals
+)
+from validation import (
+    validate_text,
+    validate_positive_number,
+    validate_nonnegative_number,
+    validate_listing_id
+)
+from listings import (
+    create_listing,
+    find_listing_by_id,
+    update_listing,
+    delete_listing,
+    search_listings
+)
+from reports import (
+    save_analysis_report,
+    export_listings_csv
+)
+def main():
+    initializeStorage()
 
 
-    choice=input("Please enter choice: ")
+    while True:
+        print("\n Welcome to MarketIQ")
+        print("1. Add a product listing")
+        print("2. View all products")
+        print("3. Analyze product prizes")
+        print("4. Save analysis to file")
+        print("5. Filter products by budget")
+        print("6. Classify products by value")
+        print("7. Rank the best deals")
+        print("8. Search products")
+        print("9. Update a listing")
+        print("10. Delete a listing")
+        print("11. Export listings to CSV")
+        print("12. Exit")
 
-    if (choice =="1"):
-        try:
-            products=load_products()
 
-            while True:
-                try:
-                    name=input("Enter product name: ").strip()
-                    if not name:
-                        raise ValueError("Name cannot be empty")
+        choice=input("Please enter choice: ")
 
-                    price=float(input("Enter price: "))
-                    if not math.isfinite(price) or price<=0:
-                        raise ValueError("Price must be finite and greater than 0.")
+        if (choice == "1"):
+            try:
+                products = load_products()
 
-                    condition=input("Enter the condition of item: ")
-                    if not condition:
-                        raise ValueError("Condition cannot be empty.")
-
-                    marketplace=input("Enter the marketplace: ")
-                    if not marketplace:
-                        raise ValueError("Marketplace cannot be empty")
-
-                    shipping=float(input("Enter the shipping price:"))
-                    if not math.isfinite(shipping) or shipping<0:
-                        raise ValueError("Shipping must be finite and positive number.")
-                    
-                    break
-
-                except ValueError as e:
-                    print(e)
-                    print("Please try again")
-
-            newID=max((product["id"] for product in products), default=0)+1
-
-            newProduct={
-                "id": newID,
-                "name": name,
-                "price": price,
-                "condition":condition,
-                "marketplace":marketplace,
-                "shipping":shipping
-            }
-
-            products.append(newProduct)
-            save_products(products)
-
-            total_Cost=calculate_total_cost(newProduct)
-
-            print("\n product added successfully")
-            print(f"Listing ID: {newID}")
-            print(f"total cost: ${total_Cost:.2f}")
-
-        except FileNotFoundError:
-            print("Error: Products file not found")
-
-        except PermissionError:
-            print("Error: permission denied")
-
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON file format")
-
-        except OSError as e:
-            print(e)                    
-
-    elif (choice=="2"):
-        try:
-            print("MarketIQ all product listings\n")
-
-            products=load_products()
-
-            if not products:
-                print("No products in the list")
-
-            else:
-                for product in products:
-                    print(f"Listing ID: {product['id']}")
-                    print("Product: ",product['name'])
-                    print(f"Price: ${product['price']:.2f}")
-                    print("Condition: ",product["condition"])
-                    print("Marketplace: ",product["marketplace"])
-                    print(f"Shipping: ${product['shipping']:.2f}")
-                    print(f"Total cost: ${calculate_total_cost(product):.2f}")
-                    print("-"*30)#makes it easier to display a new product listing
-
-            print(f"Total listings: {len(products)}")
-            
-        except FileNotFoundError:
-            print("Error: file not found")
-
-        except PermissionError:
-            print("Permission denied")
-
-        except json.JSONDecodeError:
-            print("Invalid JSON format")
-
-        except OSError as e:
-            print(e)
-
-    elif (choice=="3"):
-        try:
-            products=load_products()
-
-            if not products:
-                print("No products availbale")
-                continue
-
-            userProduct=input("Which product do you want to analyze.")
-
-            matchingProduct=[product for product in products if userProduct.lower()==product['name'].lower()]
-
-            if not matchingProduct:
-                print("No product matches your search")
-
-            else:
-                totalCosts=[calculate_total_cost(product) for product in matchingProduct]
-                averageCost=sum(totalCosts)/len(totalCosts)
-                minimumCost=min(totalCosts)
-                maximumCost=max(totalCosts)
-
-                print("\n MarketIQ product analysis")
-                print("-"*30)
-                print(f"Product: {userProduct}")
-                print(f"Matching listings: {len(matchingProduct)}")
-                print(f"Average total cost: {averageCost:.2f}")
-                print(f"Minimum total cost: {minimumCost:.2f}")
-                print(f"Maximum total cost: {maximumCost:.2f}")
-                print("-"*30)
-
-        except FileNotFoundError:
-            print("Error: Product file not found.")
-
-        except PermissionError:
-            print("Error: Permission denied.")
-
-        except json.JSONDecodeError:
-            print("Invalid JSON file format.")
-
-        except OSError as e:
-            print(e)
-            
-    elif (choice == "4"):
-        try:
-            products = load_products()
-
-            if not products:
-                print("No products available.")
-
-            else:
-                userProduct = input("Which product do you want to analyze? ").strip()
-
-                matchingProduct = [
-                    product for product in products
-                    if userProduct.lower() == product["name"].lower()
-                ]
-
-                if not matchingProduct:
-                    print("No product matches your search.")
-
-                else:
-                    totalCosts = [
-                        calculate_total_cost(product)
-                        for product in matchingProduct
-                    ]
-
-                    averageCost = sum(totalCosts) / len(totalCosts)
-                    minimumCost = min(totalCosts)
-                    maximumCost = max(totalCosts)
-
-                    with open("analysis.txt", "w") as file:
-                        file.write("MarketIQ Product Analysis\n")
-                        file.write("-" * 30 + "\n")
-                        file.write(f"Product: {userProduct}\n")
-                        file.write(f"Matching listings: {len(matchingProduct)}\n")
-                        file.write(f"Average total cost: ${averageCost:.2f}\n")
-                        file.write(f"Minimum total cost: ${minimumCost:.2f}\n")
-                        file.write(f"Maximum total cost: ${maximumCost:.2f}\n")
-                        file.write("-" * 30 + "\n")
-
-                    print("Analysis saved successfully to analysis.txt!")
-
-        except FileNotFoundError:
-            print("Error: Product file not found.")
-
-        except PermissionError:
-            print("Error: Permission denied.")
-
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format.")
-
-        except OSError as e:
-            print(e)
-
-    elif (choice == "5"):
-        try:
-            products = load_products()
-
-            if not products:
-                print("No products available.")
-
-            else:
                 while True:
                     try:
-                        budget = float(input("Enter maximum budget: "))
+                        name = validate_text(
+                            input("Enter product name: "), "Product name"
+                        )
 
-                        if not math.isfinite(budget) or budget <= 0:
-                            raise ValueError("Budget must be positive and finite.")
+                        price = validate_positive_number(
+                            input("Enter price: "), "Price"
+                        )
+
+                        condition = validate_text(
+                            input("Enter product condition: "), "Condition"
+                        )
+
+                        marketplace = validate_text(
+                            input("Enter marketplace: "), "Marketplace"
+                        )
+
+                        shipping = validate_nonnegative_number(
+                            input("Enter shipping price: "), "Shipping"
+                        )
 
                         break
 
@@ -254,15 +82,156 @@ while True:
                         print(e)
                         print("Please try again.")
 
-                affordable = [
-                    product for product in products
-                    if calculate_total_cost(product) <= budget
-                ]
-
-                ranked = sorted(
-                    affordable,
-                    key=lambda product: calculate_total_cost(product)
+                newProduct = create_listing(
+                    products, name, price, condition, marketplace, shipping
                 )
+
+                save_products(products)
+
+                print("\nProduct added successfully!")
+                print(f"Listing ID: {newProduct['id']}")
+                print(f"Total cost: ${calculate_total_cost(newProduct):.2f}")
+
+            except FileNotFoundError:
+                print("Error: Product file not found.")
+
+            except PermissionError:
+                print("Error: Permission denied.")
+
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
+
+            except OSError as e:
+                print(e)
+
+        elif (choice=="2"):
+            try:
+                print("MarketIQ all product listings\n")
+
+                products=load_products()
+
+                if not products:
+                    print("No products in the list")
+
+                else:
+                    for product in products:
+                        print(f"Listing ID: {product['id']}")
+                        print("Product: ",product['name'])
+                        print(f"Price: ${product['price']:.2f}")
+                        print("Condition: ",product["condition"])
+                        print("Marketplace: ",product["marketplace"])
+                        print(f"Shipping: ${product['shipping']:.2f}")
+                        print(f"Total cost: ${calculate_total_cost(product):.2f}")
+                        print("-"*30)#makes it easier to display a new product listing
+
+                print(f"Total listings: {len(products)}")
+                
+            except FileNotFoundError:
+                print("Error: file not found")
+
+            except PermissionError:
+                print("Permission denied")
+
+            except json.JSONDecodeError:
+                print("Invalid JSON format")
+
+            except OSError as e:
+                print(e)
+
+        elif (choice=="3"):
+            try:
+                products=load_products()
+
+                if not products:
+                    print("No products availbale")
+                    continue
+
+                userProduct=input("Which product do you want to analyze.")
+
+                matchingProducts = find_matching_products(products, userProduct)
+
+                statistics = calculate_statistics(matchingProducts)
+
+                if not matchingProducts:
+                    print("No product matches your search")
+
+                else:
+                    print("\n MarketIQ product analysis")
+                    print("-"*30)
+                    print(f"Product: {userProduct}")
+                    print(f"Matching listings: {statistics['count']}")
+                    print(f"Average total cost: {statistics['average']:.2f}")
+                    print(f"Minimum total cost: {statistics['minimum']:.2f}")
+                    print(f"Maximum total cost: {statistics['maximum']:.2f}")
+                    print("-"*30)
+
+            except FileNotFoundError:
+                print("Error: Product file not found.")
+
+            except PermissionError:
+                print("Error: Permission denied.")
+
+            except json.JSONDecodeError:
+                print("Invalid JSON file format.")
+
+            except OSError as e:
+                print(e)
+                
+        elif choice == "4":
+            try:
+                products = load_products()
+
+                if not products:
+                    print("No products available.")
+                    continue
+
+                userProduct = input("Which product do you want to analyze? ").strip()
+
+                matchingProducts = find_matching_products(products, userProduct)
+
+                statistics = calculate_statistics(matchingProducts)
+
+                if statistics is None:
+                    print("No product matches your search.")
+
+                else:
+                    save_analysis_report(userProduct, statistics)
+
+                    print("Analysis saved successfully to analysis.txt!")
+
+            except FileNotFoundError:
+                print("Error: Product file or report directory not found.")
+
+            except PermissionError:
+                print("Error: Permission denied.")
+
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
+
+            except OSError as e:
+                print(e)
+
+        elif (choice == "5"):
+            try:
+                products = load_products()
+
+                if not products:
+                    print("No products available.")
+                    continue
+
+                while True:
+                    try:
+                        budget = validate_positive_number(
+                            input("Enter maximum budget: "), "Budget"
+                        )
+
+                        break
+
+                    except ValueError as e:
+                        print(e)
+                        print("Please try again.")
+
+                ranked = filter_by_budget(products, budget)
 
                 if not ranked:
                     print("No products within your budget.")
@@ -283,473 +252,384 @@ while True:
 
                     print(f"Total matching listings: {len(ranked)}")
 
-        except FileNotFoundError:
-            print("Error: Product file not found.")
+            except FileNotFoundError:
+                print("Error: Product file not found.")
 
-        except PermissionError:
-            print("Error: Permission denied.")
+            except PermissionError:
+                print("Error: Permission denied.")
 
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format.")
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
 
-        except OSError as e:
-            print(e)
-            
-    elif (choice == "6"):
-        try:
-            products = load_products()
+            except OSError as e:
+                print(e)
 
-            if not products:
-                print("No products available.")
+        elif (choice == "6"):
+            try:
+                products = load_products()
 
-            else:
+                if not products:
+                    print("No products available.")
+                    continue
+
                 userProduct = input("Enter product name: ").strip()
 
-                matchingProduct = [
-                    product for product in products
-                    if product["name"].lower() == userProduct.lower()
-                ]
+                matchingProducts = find_matching_products(products, userProduct)
 
-                if not matchingProduct:
+                if not matchingProducts:
                     print("No products match your search.")
+                    continue
+
+                statistics = calculate_statistics(matchingProducts)
+                averageCost = statistics['average']
+
+                classification = classify_prices(matchingProducts)
+
+                belowAverage = classification['below_average']
+                equalAverage = classification['equal_average']
+                aboveAverage = classification['above_average']
+
+                print("\nMarketIQ Price Classification")
+                print(f"Product: {userProduct}")
+                print(f"Average total cost: ${averageCost:.2f}")
+                print("-" * 30)
+
+                print("\nBelow average:")
+
+                if not belowAverage:
+                    print("No matching listings.")
 
                 else:
-                    totalCosts = [
-                        calculate_total_cost(product)
-                        for product in matchingProduct
-                    ]
+                    for product in belowAverage:
+                        print(f"Listing ID: {product['id']} | "
+                            f"{product['marketplace']} | "
+                            f"${calculate_total_cost(product):.2f}")
 
-                    averageCost = sum(totalCosts) / len(totalCosts)
-                    referenceCost = round(averageCost, 2)
+                print(f"Total: {len(belowAverage)}")
 
-                    belowAverage = [
-                        product for product in matchingProduct
-                        if round(calculate_total_cost(product), 2) < referenceCost
-                    ]
+                print("\nEqual to average:")
 
-                    equalAverage = [
-                        product for product in matchingProduct
-                        if round(calculate_total_cost(product), 2) == referenceCost
-                    ]
+                if not equalAverage:
+                    print("No matching listings.")
 
-                    aboveAverage = [
-                        product for product in matchingProduct
-                        if round(calculate_total_cost(product), 2) > referenceCost
-                    ]
+                else:
+                    for product in equalAverage:
+                        print(f"Listing ID: {product['id']} | "
+                            f"{product['marketplace']} | "
+                            f"${calculate_total_cost(product):.2f}")
 
-                    print("\nMarketIQ Price Classification")
-                    print(f"Product: {userProduct}")
-                    print(f"Average total cost: ${averageCost:.2f}")
-                    print("-" * 30)
+                print(f"Total: {len(equalAverage)}")
 
-                    print("\nBelow average:")
+                print("\nAbove average:")
 
-                    if not belowAverage:
-                        print("No matching listings.")
-                    else:
-                        for product in belowAverage:
-                            print(f"Listing ID: {product['id']} | "
-                                f"{product['marketplace']} | "
-                                f"${calculate_total_cost(product):.2f}")
+                if not aboveAverage:
+                    print("No matching listings.")
 
-                    print(f"Total: {len(belowAverage)}")
+                else:
+                    for product in aboveAverage:
+                        print(f"Listing ID: {product['id']} | "
+                            f"{product['marketplace']} | "
+                            f"${calculate_total_cost(product):.2f}")
 
-                    print("\nEqual to average:")
+                print(f"Total: {len(aboveAverage)}")
 
-                    if not equalAverage:
-                        print("No matching listings.")
-                    else:
-                        for product in equalAverage:
-                            print(f"Listing ID: {product['id']} | "
-                                f"{product['marketplace']} | "
-                                f"${calculate_total_cost(product):.2f}")
+            except FileNotFoundError:
+                print("Error: Product file not found.")
 
-                    print(f"Total: {len(equalAverage)}")
+            except PermissionError:
+                print("Error: Permission denied.")
 
-                    print("\nAbove average:")
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
 
-                    if not aboveAverage:
-                        print("No matching listings.")
-                    else:
-                        for product in aboveAverage:
-                            print(f"Listing ID: {product['id']} | "
-                                f"{product['marketplace']} | "
-                                f"${calculate_total_cost(product):.2f}")
+            except OSError as e:
+                print(e)      
+        elif (choice == "7"):
+            try:
+                products = load_products()
 
-                    print(f"Total: {len(aboveAverage)}")
+                if not products:
+                    print("No products available.")
+                    continue
 
-        except FileNotFoundError:
-            print("Error: Product file not found.")
-
-        except PermissionError:
-            print("Error: Permission denied.")
-
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format.")
-
-        except OSError as e:
-            print(e)
-            
-    elif (choice == "7"):
-        try:
-            products = load_products()
-
-            if not products:
-                print("No products available.")
-
-            else:
                 userProduct = input("Enter product name: ").strip()
 
-                matchingProduct = [
-                    product for product in products
-                    if product["name"].lower() == userProduct.lower()
-                ]
+                matchingProducts = find_matching_products(products, userProduct)
 
-                if not matchingProduct:
+                if not matchingProducts:
                     print("No products match your search.")
+                    continue
 
-                else:
-                    totalCosts = [
-                        calculate_total_cost(product)
-                        for product in matchingProduct
-                    ]
+                statistics = calculate_statistics(matchingProducts)
+                averageCost = statistics['average']
 
-                    averageCost = sum(totalCosts) / len(totalCosts)
+                ranked = rank_deals(matchingProducts)
 
-                    listings = [
-                        {
-                            "id": product["id"],
-                            "name": product["name"],
-                            "price": product["price"],
-                            "condition": product["condition"],
-                            "marketplace": product["marketplace"],
-                            "shipping": product["shipping"],
-                            "total_cost": calculate_total_cost(product),
-                            "deal_score": (
-                                (averageCost - calculate_total_cost(product))
-                                / averageCost * 100
-                            )
-                        }
+                print("\nMarketIQ Deal Rankings")
+                print(f"Product: {userProduct}")
+                print(f"Average total cost: ${averageCost:.2f}")
+                print("-" * 30)
 
-                        for product in matchingProduct
-                    ]
-
-                    ranked = sorted(
-                        listings,
-                        key=lambda product: product["deal_score"],
-                        reverse=True
-                    )
-
-                    print("\nMarketIQ Deal Rankings")
-                    print(f"Product: {userProduct}")
-                    print(f"Average total cost: ${averageCost:.2f}")
+                for rank, product in enumerate(ranked, start=1):
+                    print(f"Rank: {rank}")
+                    print(f"Listing ID: {product['id']}")
+                    print(f"Product: {product['name']}")
+                    print(f"Condition: {product['condition']}")
+                    print(f"Marketplace: {product['marketplace']}")
+                    print(f"Price: ${product['price']:.2f}")
+                    print(f"Shipping: ${product['shipping']:.2f}")
+                    print(f"Total cost: ${product['total_cost']:.2f}")
+                    print(f"Deal score: {product['deal_score']:.2f}%")
                     print("-" * 30)
 
-                    for rank, product in enumerate(ranked, start=1):
-                        print(f"Rank: {rank}")
+                print(f"Total ranked listings: {len(ranked)}")
+
+            except FileNotFoundError:
+                print("Error: Product file not found.")
+
+            except PermissionError:
+                print("Error: Permission denied.")
+
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
+
+            except OSError as e:
+                print(e)
+
+        elif (choice == "8"):
+            try:
+                products = load_products()
+
+                if not products:
+                    print("No products available.")
+                    continue
+
+                userProduct = validate_text(
+                    input("Enter product to search: "), "Search"
+                )
+
+                ranked = search_listings(products, userProduct)
+
+                if not ranked:
+                    print("No products matched your search.")
+
+                else:
+                    print("\nMarketIQ Search Results")
+                    print("-" * 30)
+
+                    for product in ranked:
                         print(f"Listing ID: {product['id']}")
                         print(f"Product: {product['name']}")
+                        print(f"Price: ${product['price']:.2f}")
                         print(f"Condition: {product['condition']}")
                         print(f"Marketplace: {product['marketplace']}")
-                        print(f"Price: ${product['price']:.2f}")
                         print(f"Shipping: ${product['shipping']:.2f}")
-                        print(f"Total cost: ${product['total_cost']:.2f}")
-                        print(f"Deal score: {product['deal_score']:.2f}%")
+                        print(f"Total cost: ${calculate_total_cost(product):.2f}")
                         print("-" * 30)
 
-                    print(f"Total ranked listings: {len(ranked)}")
+                    print(f"Total matching listings: {len(ranked)}")
 
-        except FileNotFoundError:
-            print("Error: Product file not found.")
+            except FileNotFoundError:
+                print("Error: Product file not found.")
 
-        except PermissionError:
-            print("Error: Permission denied.")
+            except PermissionError:
+                print("Error: Permission denied.")
 
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format.")
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
 
-        except OSError as e:
-            print(e)
+            except ValueError as e:
+                print(e)
 
-    elif (choice == "8"):
-        try:
-            products = load_products()
+            except OSError as e:
+                print(e)
 
-            if not products:
-                print("No products available")
+        elif (choice == "9"):
+            try:
+                products = load_products()
 
-            else:
-                userProduct = input("Enter product to search: ").strip()
+                if not products:
+                    print("No products available.")
+                    continue
 
-                if not userProduct:
-                    print("Search cannot be empty")
+                listingID = validate_listing_id(
+                    input("Enter listing ID: ")
+                )
+
+                selectedProduct = find_listing_by_id(products, listingID)
+
+                if selectedProduct is None:
+                    print("No listing matches that ID.")
+                    continue
+
+                print("\nCurrent listing information")
+                print("-" * 30)
+                print(f"Product: {selectedProduct['name']}")
+                print(f"Price: ${selectedProduct['price']:.2f}")
+                print(f"Condition: {selectedProduct['condition']}")
+                print(f"Marketplace: {selectedProduct['marketplace']}")
+                print(f"Shipping: ${selectedProduct['shipping']:.2f}")
+
+                print("\nWhich field would you like to update?")
+                print("1. Product name")
+                print("2. Price")
+                print("3. Condition")
+                print("4. Marketplace")
+                print("5. Shipping cost")
+                print("6. Cancel")
+
+                updateChoice = input("Enter choice: ")
+
+                if updateChoice == "1":
+                    value = validate_text(
+                        input("Enter new product name: "), "Product name"
+                    )
+                    field = "name"
+
+                elif updateChoice == "2":
+                    value = validate_positive_number(
+                        input("Enter new price: "), "Price"
+                    )
+                    field = "price"
+
+                elif updateChoice == "3":
+                    value = validate_text(
+                        input("Enter new condition: "), "Condition"
+                    )
+                    field = "condition"
+
+                elif updateChoice == "4":
+                    value = validate_text(
+                        input("Enter new marketplace: "), "Marketplace"
+                    )
+                    field = "marketplace"
+
+                elif updateChoice == "5":
+                    value = validate_nonnegative_number(
+                        input("Enter new shipping cost: "), "Shipping"
+                    )
+                    field = "shipping"
+
+                elif updateChoice == "6":
+                    print("Update cancelled.")
+                    continue
 
                 else:
-                    matchingProducts = [
-                        product for product in products
-                        if userProduct.lower() in product['name'].lower()
-                    ]
+                    print("Invalid choice.")
+                    continue
 
-                    if not matchingProducts:
-                        print("No products matched your search")
-
-                    else:
-                        ranked = sorted(
-                            matchingProducts,
-                            key=lambda product: calculate_total_cost(product)
-                        )
-
-                        print("\nMarketIQ Search Results")
-                        print("---------------------------")
-
-                        for product in ranked:
-                            print(f"Listing ID: {product['id']}")
-                            print(f"Product: {product['name']}")
-                            print(f"Price: ${product['price']:.2f}")
-                            print(f"Condition: {product['condition']}")
-                            print(f"Marketplace: {product['marketplace']}")
-                            print(f"Shipping: ${product['shipping']:.2f}")
-                            print(f"Total cost: ${calculate_total_cost(product):.2f}")
-                            print("---------------------------")
-
-                        print(f"Total matching listings: {len(ranked)}")
-
-        except FileNotFoundError:
-            print("Error: Product file not found")
-
-        except PermissionError:
-            print("Error: Permission denied")
-
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format")
-
-        except OSError as e:
-            print(e)
-
-    elif (choice == "9"):
-        try:
-            products = load_products()
-
-            if not products:
-                print("No products available")
-                continue
-
-            listingID = int(input("Enter listing ID: "))
-
-            selectedProduct = None
-
-            for product in products:
-                if product['id'] == listingID:
-                    selectedProduct = product
-                    break
-
-            if selectedProduct is None:
-                print("No listing matches that ID")
-                continue
-
-            print("\nCurrent listing information")
-            print("---------------------------")
-            print(f"Product: {selectedProduct['name']}")
-            print(f"Price: ${selectedProduct['price']:.2f}")
-            print(f"Condition: {selectedProduct['condition']}")
-            print(f"Marketplace: {selectedProduct['marketplace']}")
-            print(f"Shipping: ${selectedProduct['shipping']:.2f}")
-
-            print("\nWhich field would you like to update?")
-            print("1. Product name")
-            print("2. Price")
-            print("3. Condition")
-            print("4. Marketplace")
-            print("5. Shipping cost")
-            print("6. Cancel")
-
-            updateChoice = input("Enter choice: ")
-
-            if updateChoice == "1":
-                name = input("Enter new product name: ").strip()
-
-                if not name:
-                    raise ValueError("Product name cannot be empty")
-
-                selectedProduct['name'] = name
-
-            elif updateChoice == "2":
-                price = float(input("Enter new price: "))
-
-                if not math.isfinite(price) or price <= 0:
-                    raise ValueError("Price must be finite and greater than zero")
-
-                selectedProduct['price'] = price
-
-            elif updateChoice == "3":
-                condition = input("Enter new condition: ").strip()
-
-                if not condition:
-                    raise ValueError("Condition cannot be empty")
-
-                selectedProduct['condition'] = condition
-
-            elif updateChoice == "4":
-                marketplace = input("Enter new marketplace: ").strip()
-
-                if not marketplace:
-                    raise ValueError("Marketplace cannot be empty")
-
-                selectedProduct['marketplace'] = marketplace
-
-            elif updateChoice == "5":
-                shipping = float(input("Enter new shipping cost: "))
-
-                if not math.isfinite(shipping) or shipping < 0:
-                    raise ValueError("Shipping must be finite and non-negative")
-
-                selectedProduct['shipping'] = shipping
-
-            elif updateChoice == "6":
-                print("Update cancelled")
-                continue
-
-            else:
-                print("Invalid choice")
-                continue
-
-            save_products(products)
-
-            print("Listing updated successfully!")
-            print(f"New total cost: ${calculate_total_cost(selectedProduct):.2f}")
-
-        except FileNotFoundError:
-            print("Error: Product file not found")
-
-        except PermissionError:
-            print("Error: Permission denied")
-
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format")
-
-        except ValueError as e:
-            print(e)
-
-        except OSError as e:
-            print(e)
-
-    elif (choice == "10"):
-        try:
-            products = load_products()
-
-            if not products:
-                print("No products available")
-                continue
-
-            listingID = int(input("Enter listing ID: "))
-
-            selectedProduct = None
-
-            for product in products:
-                if product['id'] == listingID:
-                    selectedProduct = product
-                    break
-
-            if selectedProduct is None:
-                print("No listing matches that ID")
-                continue
-
-            print("\nListing found:")
-            print("---------------------------")
-            print(f"Listing ID: {selectedProduct['id']}")
-            print(f"Product: {selectedProduct['name']}")
-            print(f"Price: ${selectedProduct['price']:.2f}")
-            print(f"Condition: {selectedProduct['condition']}")
-            print(f"Marketplace: {selectedProduct['marketplace']}")
-            print(f"Shipping: ${selectedProduct['shipping']:.2f}")
-
-            confirmation = input(
-                "Are you sure you want to delete this listing? (y/n): "
-            ).strip().lower()
-
-            if confirmation == "y":
-
-                products = [
-                    product for product in products
-                    if product['id'] != listingID
-                ]
+                update_listing(selectedProduct, field, value)
 
                 save_products(products)
 
-                print("Listing deleted successfully!")
-                print(f"Remaining listings: {len(products)}")
+                print("Listing updated successfully!")
+                print(f"New total cost: ${calculate_total_cost(selectedProduct):.2f}")
 
-            else:
-                print("Deletion cancelled")
+            except FileNotFoundError:
+                print("Error: Product file not found.")
 
-        except FileNotFoundError:
-            print("Error: Product file not found")
+            except PermissionError:
+                print("Error: Permission denied.")
 
-        except PermissionError:
-            print("Error: Permission denied")
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
 
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format")
+            except ValueError as e:
+                print(e)
 
-        except ValueError:
-            print("Error: Listing ID must be an integer")
+            except OSError as e:
+                print(e)
 
-        except OSError as e:
-            print(e)
+        elif (choice == "10"):
+            try:
+                products = load_products()
 
-    elif (choice == "11"):
-        try:
-            products = load_products()
+                if not products:
+                    print("No products available.")
+                    continue
 
-            if not products:
-                print("No products available to export")
-                continue
+                listingID = validate_listing_id(
+                    input("Enter listing ID: ")
+                )
 
-            fieldnames = [
-                "id",
-                "name",
-                "price",
-                "condition",
-                "marketplace",
-                "shipping",
-                "total_cost"
-            ]
+                selectedProduct = find_listing_by_id(products, listingID)
 
-            with open("market_export.csv", "w", newline="") as file:
-                writer = csv.DictWriter(file, fieldnames=fieldnames)
+                if selectedProduct is None:
+                    print("No listing matches that ID.")
+                    continue
 
-                writer.writeheader()
+                print("\nListing found:")
+                print("-" * 30)
+                print(f"Listing ID: {selectedProduct['id']}")
+                print(f"Product: {selectedProduct['name']}")
+                print(f"Price: ${selectedProduct['price']:.2f}")
+                print(f"Condition: {selectedProduct['condition']}")
+                print(f"Marketplace: {selectedProduct['marketplace']}")
+                print(f"Shipping: ${selectedProduct['shipping']:.2f}")
 
-                for product in products:
-                    exportProduct = product.copy()
+                confirmation = input(
+                    "Are you sure you want to delete this listing? (y/n): "
+                ).strip().lower()
 
-                    exportProduct['price'] = f"{product['price']:.2f}"
-                    exportProduct['shipping'] = f"{product['shipping']:.2f}"
-                    exportProduct['total_cost'] = f"{calculate_total_cost(product):.2f}"
+                if confirmation == "y":
 
-                    writer.writerow(exportProduct)
+                    products = delete_listing(products, listingID)
 
-            print("Products exported successfully!")
-            print("File: market_export.csv")
-            print(f"Total exported listings: {len(products)}")
+                    save_products(products)
 
-        except FileNotFoundError:
-            print("Error: Product file not found")
+                    print("Listing deleted successfully!")
+                    print(f"Remaining listings: {len(products)}")
 
-        except PermissionError:
-            print("Error: Permission denied")
+                else:
+                    print("Deletion cancelled.")
 
-        except json.JSONDecodeError:
-            print("Error: Invalid JSON format")
+            except FileNotFoundError:
+                print("Error: Product file not found.")
 
-        except OSError as e:
-            print(e)
+            except PermissionError:
+                print("Error: Permission denied.")
 
-    elif (choice=="12"):
-        print("Thank you for using MarketIQ")
-        break
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
 
-    else:
-        print("Invalid choice, please try again")
+            except ValueError as e:
+                print(e)
 
+            except OSError as e:
+                print(e)
 
+        elif choice == "11":
+            try:
+                products = load_products()
+
+                if not products:
+                    print("No products available to export.")
+                    continue
+
+                totalExported = export_listings_csv(products)
+
+                print("Products exported successfully!")
+                print("File: market_export.csv")
+                print(f"Total exported listings: {totalExported}")
+
+            except FileNotFoundError:
+                print("Error: Product file or export directory not found.")
+
+            except PermissionError:
+                print("Error: Permission denied.")
+
+            except json.JSONDecodeError:
+                print("Error: Invalid JSON format.")
+
+            except OSError as e:
+                print(e)
+
+        elif (choice=="12"):
+            print("Thank you for using MarketIQ")
+            break
+
+        else:
+            print("Invalid choice, please try again")
+
+if __name__=="__main__":
+    main()
