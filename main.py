@@ -164,6 +164,31 @@ def main()->None:
                     print(f"Minimum total cost: {statistics['minimum']:.2f}")
                     print(f"Maximum total cost: {statistics['maximum']:.2f}")
                     print("-"*30)
+                    print(f"Median total cost: ${statistics['median']:.2f}")
+                    print(f"Standard deviation: ${statistics['standard_deviation']:.2f}")
+                    print(f"25th percentile: ${statistics['q1']:.2f}")
+                    print(f"75th percentile: ${statistics['q3']:.2f}")
+
+                    print("\nPotential price outliers")
+                    print("-" * 30)
+
+                    outliers = detect_price_outliers(matchingProducts)
+
+                    if len(matchingProducts) < 4:
+                        print("Not enough listings for outlier detection.")
+
+                    elif not outliers:
+                        print("No price outliers detected.")
+
+                    else:
+                        for product in outliers:
+                            print(f"Listing ID: {product['id']}")
+                            print(f"Product: {product['name']}")
+                            print(f"Marketplace: {product['marketplace']}")
+                            print(f"Total cost: ${calculate_total_cost(product):.2f}")
+                            print("-" * 30)
+
+                        print(f"Total outliers: {len(outliers)}")
 
             except FileNotFoundError:
                 print("Error: Product file not found.")
@@ -177,7 +202,7 @@ def main()->None:
             except OSError as e:
                 print(e)
                 
-        elif choice == "4":
+        elif (choice == "4"):
             try:
                 products = load_products()
 

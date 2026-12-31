@@ -1,4 +1,5 @@
 from typing import List, Dict, Any, Optional
+import numpy as np
 
 def calculate_total_cost(product:Dict[str,Any])->float:
     total_cost= product["price"]+product["shipping"]
@@ -8,19 +9,26 @@ def find_matching_products(products:List[Dict[str,Any]],userProduct:str)->List[D
     matchingProduct=[product for product in products if userProduct.lower()==product['name'].lower()]
     return matchingProduct
 
-def calculate_statistics(products:List[Dict[str,Any]])->Optional[Dict[str,Any]]:
+def calculate_statistics(
+    products: List[Dict[str, Any]]
+) -> Optional[Dict[str, Any]]:
+
     if not products:
         return None
 
-    totalCosts = [
+    totalCosts = np.array([
         calculate_total_cost(product)
         for product in products
-    ]
+    ], dtype=float)
 
     statistics = {
-        "average": sum(totalCosts) / len(totalCosts),
-        "minimum": min(totalCosts),
-        "maximum": max(totalCosts),
+        "average": float(np.mean(totalCosts)),
+        "median": float(np.median(totalCosts)),
+        "minimum": float(np.min(totalCosts)),
+        "maximum": float(np.max(totalCosts)),
+        "standard_deviation": float(np.std(totalCosts)),
+        "q1": float(np.percentile(totalCosts, 25)),
+        "q3": float(np.percentile(totalCosts, 75)),
         "count": len(totalCosts)
     }
 
@@ -100,3 +108,28 @@ def rank_deals(products:List[Dict[str,Any]])->List[Dict[str,Any]]:
     )
 
     return ranked
+
+def detect_price_outliers(
+    products: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+
+    if len(products) < 4:
+        return []
+
+    statistics = calculate_statistics(products)
+
+    Q1 = statistics['q1']
+    Q3 = statistics['q3']
+
+    IQR = Q3 - Q1
+
+    lowerBound = Q1 - 1.5 * IQR
+    upperBound = Q3 + 1.5 * IQR
+
+    outliers = [
+        product for product in products
+        if calculate_total_cost(product) < lowerBound
+        or calculate_total_cost(product) > upperBound
+    ]
+
+    return outliers
